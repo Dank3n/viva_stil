@@ -1,10 +1,10 @@
 import { Atmosfera } from '../components/sections/Atmosfera'
-import { BookingSection } from '../components/sections/BookingSection'
 import { BrandStatement } from '../components/sections/BrandStatement'
 import { FinalCta } from '../components/sections/FinalCta'
 import { GoogleRating } from '../components/sections/GoogleRating'
 import { Hero } from '../components/sections/Hero'
 import { PhoneReels } from '../components/sections/PhoneReels'
+import { PriceMenu } from '../components/sections/PriceMenu'
 
 export function HomePage() {
   return (
@@ -13,7 +13,7 @@ export function HomePage() {
       <BrandStatement />
       <Atmosfera />
       <PhoneReels />
-      <BookingSection />
+      <PriceMenu />
       <GoogleRating />
       <FinalCta />
     </>
