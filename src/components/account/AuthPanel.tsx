@@ -1,9 +1,11 @@
 import { useState, type FormEvent } from 'react'
 import { useAuth } from '../../account/AuthContext'
+import { passwordErrorMessage } from '../../account/passwordRules'
 import type { PasswordResetChallenge } from '../../account/types'
 import { isEmailJsConfigured } from '../../account/notify'
 import { isSupabaseConfigured } from '../../lib/supabase'
 import { Button } from '../ui/Button'
+import { isTurtlePasswordValid, TurtlePassword } from './TurtlePassword'
 
 type Mode = 'login' | 'register' | 'forgot'
 
@@ -59,6 +61,11 @@ export function AuthPanel() {
   async function handleRegister(e: FormEvent) {
     e.preventDefault()
     setError('')
+    const pwdErr = passwordErrorMessage(password)
+    if (pwdErr) {
+      setError(pwdErr)
+      return
+    }
     setBusy(true)
     try {
       const result = await register({ name, phone, email, password })
@@ -119,6 +126,11 @@ export function AuthPanel() {
       setError('Trimite mai întâi codul pe email.')
       return
     }
+    const pwdErr = passwordErrorMessage(newPassword)
+    if (pwdErr) {
+      setError(pwdErr)
+      return
+    }
     setBusy(true)
     try {
       const result = await completeEmailReset({
@@ -137,6 +149,9 @@ export function AuthPanel() {
       setBusy(false)
     }
   }
+
+  const registerReady = isTurtlePasswordValid(password)
+  const resetReady = isTurtlePasswordValid(newPassword)
 
   return (
     <div className="mx-auto max-w-md border border-line bg-surface p-6 sm:p-8">
@@ -212,7 +227,7 @@ export function AuthPanel() {
           </form>
 
           {accountFound ? (
-            <form onSubmit={handleCompleteReset} className="mt-6 space-y-4">
+            <form onSubmit={handleCompleteReset} className="mt-6 space-y-5">
               <Button
                 type="button"
                 variant="secondary"
@@ -249,19 +264,12 @@ export function AuthPanel() {
                 />
               </label>
 
-              <label className="block">
-                <span className="text-[0.7rem] uppercase tracking-[0.16em] text-taupe">
-                  Parolă nouă *
-                </span>
-                <input
-                  type="password"
-                  autoComplete="new-password"
-                  value={newPassword}
-                  onChange={(e) => setNewPassword(e.target.value)}
-                  className="mt-1.5 w-full border border-line bg-bg px-4 py-3 text-text outline-none focus:border-champagne"
-                  required
-                />
-              </label>
+              <TurtlePassword
+                value={newPassword}
+                onChange={setNewPassword}
+                label="Parolă nouă"
+                autoComplete="new-password"
+              />
 
               {error ? (
                 <p className="text-sm text-red-400" role="alert">
@@ -270,7 +278,12 @@ export function AuthPanel() {
               ) : null}
               {info ? <p className="text-sm text-muted">{info}</p> : null}
 
-              <Button type="submit" size="lg" className="w-full" disabled={busy}>
+              <Button
+                type="submit"
+                size="lg"
+                className="w-full"
+                disabled={busy || !resetReady}
+              >
                 Salvează parola nouă
               </Button>
             </form>
@@ -285,42 +298,21 @@ export function AuthPanel() {
             <p className="mt-4 text-sm text-muted">{info}</p>
           ) : null}
         </>
-      ) : (
+      ) : mode === 'login' ? (
         <>
           <p className="mb-6 text-sm leading-relaxed text-muted">
-            {mode === 'login'
-              ? 'Intră în cont ca să vezi programările pe orice dispozitiv și să lași recenzii.'
-              : 'Creează un cont o singură dată — emailul e obligatoriu pentru confirmări și resetare parolă.'}
+            Intră în cont ca să vezi programările pe orice dispozitiv și să lași
+            recenzii.
           </p>
 
-          <form
-            onSubmit={mode === 'login' ? handleLogin : handleRegister}
-            className="space-y-4"
-            noValidate
-          >
-            {mode === 'register' ? (
-              <label className="block">
-                <span className="text-[0.7rem] uppercase tracking-[0.16em] text-taupe">
-                  Nume *
-                </span>
-                <input
-                  type="text"
-                  autoComplete="name"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  className="mt-1.5 w-full border border-line bg-bg px-4 py-3 text-text outline-none focus:border-champagne"
-                  required
-                />
-              </label>
-            ) : null}
-
+          <form onSubmit={handleLogin} className="space-y-4" noValidate>
             <label className="block">
               <span className="text-[0.7rem] uppercase tracking-[0.16em] text-taupe">
-                {mode === 'login' ? 'Telefon sau email *' : 'Telefon *'}
+                Telefon sau email *
               </span>
               <input
-                type={mode === 'login' ? 'text' : 'tel'}
-                autoComplete="tel"
+                type="text"
+                autoComplete="username"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 className="mt-1.5 w-full border border-line bg-bg px-4 py-3 text-text outline-none focus:border-champagne"
@@ -329,32 +321,13 @@ export function AuthPanel() {
               />
             </label>
 
-            {mode === 'register' ? (
-              <label className="block">
-                <span className="text-[0.7rem] uppercase tracking-[0.16em] text-taupe">
-                  Email *
-                </span>
-                <input
-                  type="email"
-                  autoComplete="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="mt-1.5 w-full border border-line bg-bg px-4 py-3 text-text outline-none focus:border-champagne"
-                  placeholder="email@exemplu.ro"
-                  required
-                />
-              </label>
-            ) : null}
-
             <label className="block">
               <span className="text-[0.7rem] uppercase tracking-[0.16em] text-taupe">
                 Parolă *
               </span>
               <input
                 type="password"
-                autoComplete={
-                  mode === 'login' ? 'current-password' : 'new-password'
-                }
+                autoComplete="current-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 className="mt-1.5 w-full border border-line bg-bg px-4 py-3 text-text outline-none focus:border-champagne"
@@ -370,43 +343,122 @@ export function AuthPanel() {
             {info ? <p className="text-sm text-muted">{info}</p> : null}
 
             <Button type="submit" size="lg" className="w-full" disabled={busy}>
-              {busy
-                ? 'Se procesează…'
-                : mode === 'login'
-                  ? 'Intră în cont'
-                  : 'Creează cont'}
+              {busy ? 'Se procesează…' : 'Intră în cont'}
             </Button>
           </form>
 
-          {mode === 'login' ? (
-            <button
-              type="button"
-              onClick={() => goMode('forgot')}
-              className="mt-4 w-full text-center text-sm text-champagne-soft underline-offset-2 hover:underline"
+          <button
+            type="button"
+            onClick={() => goMode('forgot')}
+            className="mt-4 w-full text-center text-sm text-champagne-soft underline-offset-2 hover:underline"
+          >
+            Ai uitat parola?
+          </button>
+
+          <aside className="mt-6 border border-line bg-elevated/40 p-4 text-xs leading-relaxed text-muted">
+            <p className="font-medium text-text">
+              {isSupabaseConfigured()
+                ? 'Conturile se salvează în baza de date (Supabase).'
+                : 'Mod local — configurează Supabase pentru conturi pe toate dispozitivele.'}
+            </p>
+            {!isSupabaseConfigured() ? (
+              <p className="mt-2">
+                Demo local: telefon{' '}
+                <span className="text-champagne-soft">0723 111 222</span>
+                {' · '}
+                parolă <span className="text-champagne-soft">demo123</span>
+              </p>
+            ) : null}
+          </aside>
+        </>
+      ) : (
+        <>
+          <p className="mb-6 text-sm leading-relaxed text-muted">
+            Completează datele tale, apoi alege o parolă puternică — emailul e
+            obligatoriu pentru confirmări și resetare.
+          </p>
+
+          <form onSubmit={handleRegister} className="space-y-6" noValidate>
+            <fieldset className="space-y-4">
+              <legend className="text-[0.7rem] font-medium uppercase tracking-[0.22em] text-champagne-soft">
+                Date personale
+              </legend>
+
+              <label className="block">
+                <span className="text-[0.7rem] uppercase tracking-[0.16em] text-taupe">
+                  Nume *
+                </span>
+                <input
+                  type="text"
+                  autoComplete="name"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  className="mt-1.5 w-full border border-line bg-bg px-4 py-3 text-text outline-none focus:border-champagne"
+                  placeholder="Numele tău"
+                  required
+                />
+              </label>
+
+              <label className="block">
+                <span className="text-[0.7rem] uppercase tracking-[0.16em] text-taupe">
+                  Telefon *
+                </span>
+                <input
+                  type="tel"
+                  autoComplete="tel"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  className="mt-1.5 w-full border border-line bg-bg px-4 py-3 text-text outline-none focus:border-champagne"
+                  placeholder="07xx xxx xxx"
+                  required
+                />
+              </label>
+
+              <label className="block">
+                <span className="text-[0.7rem] uppercase tracking-[0.16em] text-taupe">
+                  Email *
+                </span>
+                <input
+                  type="email"
+                  autoComplete="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="mt-1.5 w-full border border-line bg-bg px-4 py-3 text-text outline-none focus:border-champagne"
+                  placeholder="email@exemplu.ro"
+                  required
+                />
+              </label>
+            </fieldset>
+
+            <fieldset>
+              <legend className="mb-3 text-[0.7rem] font-medium uppercase tracking-[0.22em] text-champagne-soft">
+                Securitate
+              </legend>
+              <TurtlePassword
+                value={password}
+                onChange={setPassword}
+                label="Parolă"
+                autoComplete="new-password"
+              />
+            </fieldset>
+
+            {error ? (
+              <p className="text-sm text-red-400" role="alert">
+                {error}
+              </p>
+            ) : null}
+
+            <Button
+              type="submit"
+              size="lg"
+              className="w-full"
+              disabled={busy || !registerReady}
             >
-              Ai uitat parola?
-            </button>
-          ) : null}
+              {busy ? 'Se creează contul…' : 'Creează cont'}
+            </Button>
+          </form>
         </>
       )}
-
-      {mode === 'login' ? (
-        <aside className="mt-6 border border-line bg-elevated/40 p-4 text-xs leading-relaxed text-muted">
-          <p className="font-medium text-text">
-            {isSupabaseConfigured()
-              ? 'Conturile se salvează în baza de date (Supabase).'
-              : 'Mod local — configurează Supabase pentru conturi pe toate dispozitivele.'}
-          </p>
-          {!isSupabaseConfigured() ? (
-            <p className="mt-2">
-              Demo local: telefon{' '}
-              <span className="text-champagne-soft">0723 111 222</span>
-              {' · '}
-              parolă <span className="text-champagne-soft">demo123</span>
-            </p>
-          ) : null}
-        </aside>
-      ) : null}
     </div>
   )
 }

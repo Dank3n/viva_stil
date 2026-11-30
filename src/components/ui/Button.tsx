@@ -6,19 +6,20 @@ type ButtonSize = 'md' | 'lg'
 
 const variants: Record<ButtonVariant, string> = {
   primary:
-    'bg-champagne text-bg hover:bg-champagne-soft shadow-[var(--shadow-lift)] hover:-translate-y-0.5',
+    'bg-champagne text-bg hover:bg-champagne-soft shadow-[var(--shadow-lift)] hover:-translate-y-0.5 disabled:pointer-events-none disabled:opacity-45 disabled:hover:translate-y-0 disabled:hover:bg-champagne',
   secondary:
-    'bg-transparent text-text border border-line hover:border-champagne hover:text-text',
-  ghost: 'bg-surface text-text hover:bg-elevated',
+    'bg-transparent text-text border border-line hover:border-champagne hover:text-text disabled:pointer-events-none disabled:opacity-45',
+  ghost:
+    'bg-surface text-text hover:bg-elevated disabled:pointer-events-none disabled:opacity-45',
   inverse:
-    'bg-text text-bg hover:bg-text-soft shadow-[var(--shadow-lift)] hover:-translate-y-0.5',
+    'bg-text text-bg hover:bg-text-soft shadow-[var(--shadow-lift)] hover:-translate-y-0.5 disabled:pointer-events-none disabled:opacity-45',
   outlineLight:
-    'bg-transparent text-text border border-text/25 hover:border-champagne-soft hover:text-text',
+    'bg-transparent text-text border border-text/25 hover:border-champagne-soft hover:text-text disabled:pointer-events-none disabled:opacity-45',
 }
 
 const sizes: Record<ButtonSize, string> = {
-  md: 'px-6 py-3 text-sm',
-  lg: 'px-8 py-3.5 text-sm sm:text-[0.95rem]',
+  md: 'min-h-11 px-6 py-3 text-sm',
+  lg: 'min-h-12 px-8 py-3.5 text-sm sm:text-[0.95rem]',
 }
 
 type CommonProps = {
@@ -72,8 +73,16 @@ export function Button(props: ButtonProps) {
   const cls = classes(variant, size, className)
 
   if ('to' in props && props.to) {
-    const { to, onClick, children: _c, variant: _v, size: _s, className: _cl, href: _h, ...rest } =
-      props
+    const {
+      to,
+      onClick,
+      children: _c,
+      variant: _v,
+      size: _s,
+      className: _cl,
+      href: _h,
+      ...rest
+    } = props
     return (
       <Link to={to} className={cls} onClick={onClick} {...rest}>
         {children}
@@ -82,7 +91,17 @@ export function Button(props: ButtonProps) {
   }
 
   if ('href' in props && props.href) {
-    const { href, target, rel, ...rest } = props
+    const {
+      href,
+      target,
+      rel,
+      children: _c,
+      variant: _v,
+      size: _s,
+      className: _cl,
+      to: _t,
+      ...rest
+    } = props
     return (
       <a href={href} target={target} rel={rel} className={cls} {...rest}>
         {children}
@@ -90,7 +109,17 @@ export function Button(props: ButtonProps) {
     )
   }
 
-  const { type = 'button', ...rest } = props as ButtonAsButton
+  const {
+    type = 'button',
+    children: _c,
+    variant: _v,
+    size: _s,
+    className: _cl,
+    href: _h,
+    to: _t,
+    ...rest
+  } = props as ButtonAsButton
+
   return (
     <button type={type} className={cls} {...rest}>
       {children}

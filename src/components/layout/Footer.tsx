@@ -10,7 +10,7 @@ export function Footer() {
       <div className="mx-auto grid max-w-6xl gap-12 px-5 py-16 sm:px-8 lg:grid-cols-[1.2fr_1fr] lg:px-10 lg:py-20">
         <div>
           <Link to="/" className="inline-flex items-center">
-            <BrandLogo heightClassName="h-16 sm:h-20" />
+            <BrandLogo heightClassName="h-16 sm:h-20" animated={false} />
           </Link>
           <p className="mt-6 max-w-sm font-display text-2xl italic text-champagne-soft">
             {businessInfo.tagline}

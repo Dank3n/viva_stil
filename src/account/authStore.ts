@@ -12,6 +12,7 @@ import {
   isCloudAuthEnabled,
 } from './cloudAuth'
 import { isEmailJsConfigured, sendOtpEmail } from './notify'
+import { passwordErrorMessage } from './passwordRules'
 import { normalizePhone, phonesMatch } from './phone'
 import {
   createResetChallenge,
@@ -164,9 +165,8 @@ export async function registerUser(input: {
   if (name.length < 2) return { ok: false, error: 'Introdu numele complet.' }
   if (phone.length < 9) return { ok: false, error: 'Număr de telefon invalid.' }
   if (!isValidEmail(email)) return { ok: false, error: 'Email obligatoriu și valid.' }
-  if (password.length < 6) {
-    return { ok: false, error: 'Parola trebuie să aibă cel puțin 6 caractere.' }
-  }
+  const passwordError = passwordErrorMessage(password)
+  if (passwordError) return { ok: false, error: passwordError }
 
   if (isCloudAuthEnabled()) {
     const result = await cloudRegister({ name, phone, email, password })
@@ -310,9 +310,8 @@ export async function completeEmailPasswordReset(input: {
   otp: string
   newPassword: string
 }): Promise<{ ok: true } | { ok: false; error: string }> {
-  if (input.newPassword.length < 6) {
-    return { ok: false, error: 'Parola nouă trebuie să aibă cel puțin 6 caractere.' }
-  }
+  const passwordError = passwordErrorMessage(input.newPassword)
+  if (passwordError) return { ok: false, error: passwordError }
 
   if (isCloudAuthEnabled()) {
     return cloudCompletePasswordReset(input)
