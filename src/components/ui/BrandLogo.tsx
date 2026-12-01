@@ -242,10 +242,8 @@ function StaticBrandMark({
 
 function ParticleBrandMark({
   className,
-  heightClassName,
 }: {
   className?: string
-  heightClassName: string
 }) {
   const wrapRef = useRef<HTMLSpanElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -518,10 +516,7 @@ export function BrandLogo({
   return (
     <span className="inline-flex" role="img" aria-label={businessInfo.name}>
       {useParticles ? (
-        <ParticleBrandMark
-          className={className}
-          heightClassName={heightClassName}
-        />
+        <ParticleBrandMark className={className} />
       ) : (
         <StaticBrandMark
           className={className}
