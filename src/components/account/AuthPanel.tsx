@@ -154,7 +154,7 @@ export function AuthPanel() {
   const resetReady = isTurtlePasswordValid(newPassword)
 
   return (
-    <div className="mx-auto max-w-md border border-line bg-surface p-6 sm:p-8">
+    <div className="w-full border border-line bg-surface p-6 sm:p-8">
       {mode !== 'forgot' ? (
         <div className="mb-6 flex gap-2 border-b border-line pb-1">
           <button

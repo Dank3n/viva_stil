@@ -13,6 +13,9 @@ const COLOR_TEXT = '#f3eee7'
 const COLOR_ACCENT = '#307858'
 const COLOR_GLOW = '#4a9a78'
 
+/** Lățime naturală față de înălțime — VIVA cu tracking are nevoie de spațiu orizontal. */
+const LOGO_ASPECT = 2.45
+
 type Particle = {
   x: number
   y: number
@@ -47,18 +50,37 @@ function drawLogoGlyph(
   ctx.textAlign = 'left'
   ctx.textBaseline = 'middle'
 
-  const vivaSize = height * 0.42
-  const stilSize = height * 0.2
-  const left = width * 0.06
-  const vivaY = height * 0.28
-  const midY = height * 0.55
-  const stilY = height * 0.78
+  // Padding intern generos — ascender-ele Cormorant + particulele nu se taie
+  const padX = width * 0.05
+  const padY = height * 0.14
+  const innerW = width - padX * 2
+  const innerH = height - padY * 2
+
+  const vivaSize = innerH * 0.38
+  const stilSize = innerH * 0.185
+  const vivaY = padY + innerH * 0.24
+  const midY = padY + innerH * 0.52
+  const stilY = padY + innerH * 0.8
 
   ctx.fillStyle = COLOR_TEXT
   ctx.font = `600 ${vivaSize}px "Cormorant Garamond", Georgia, serif`
+
+  // Măsoară VIVA + tracking, scalează dacă depășește lățimea
+  const gapFactor = 0.14
+  let vivaWidth = 0
   {
-    let x = left
-    const gap = vivaSize * 0.22
+    const gap = vivaSize * gapFactor
+    for (let i = 0; i < 4; i++) {
+      vivaWidth += ctx.measureText('VIVA'[i]!).width
+      if (i < 3) vivaWidth += gap
+    }
+  }
+  const vivaScale = vivaWidth > innerW ? innerW / vivaWidth : 1
+  const vivaDraw = vivaSize * vivaScale
+  ctx.font = `600 ${vivaDraw}px "Cormorant Garamond", Georgia, serif`
+  {
+    let x = padX
+    const gap = vivaDraw * gapFactor
     for (const ch of 'VIVA') {
       ctx.fillText(ch, x, vivaY)
       x += ctx.measureText(ch).width + gap
@@ -67,45 +89,46 @@ function drawLogoGlyph(
 
   ctx.strokeStyle = COLOR_ACCENT
   ctx.fillStyle = COLOR_ACCENT
-  ctx.lineWidth = Math.max(1.2, height * 0.028)
+  ctx.lineWidth = Math.max(1.15, height * 0.022)
   ctx.lineCap = 'round'
   ctx.lineJoin = 'round'
 
-  const lineLeft = left
-  const lineRight = width * 0.92
-  const gapL = width * 0.42
-  const gapR = width * 0.58
+  const lineLeft = padX
+  const lineRight = padX + Math.min(innerW, vivaDraw * 5.05 * vivaScale + (1 - vivaScale) * innerW)
+  const usableRight = Math.max(lineRight, padX + innerW * 0.92)
+  const gapL = lineLeft + (usableRight - lineLeft) * 0.38
+  const gapR = lineLeft + (usableRight - lineLeft) * 0.58
   ctx.beginPath()
   ctx.moveTo(lineLeft, midY)
   ctx.lineTo(gapL, midY)
   ctx.moveTo(gapR, midY)
-  ctx.lineTo(lineRight, midY)
+  ctx.lineTo(usableRight, midY)
   ctx.stroke()
 
   const cx = (gapL + gapR) / 2
-  const r = height * 0.045
+  const r = innerH * 0.048
   ctx.beginPath()
-  ctx.arc(cx - r * 0.15, midY - r * 1.1, r, 0, Math.PI * 2)
-  ctx.arc(cx - r * 0.15, midY + r * 1.1, r, 0, Math.PI * 2)
+  ctx.arc(cx - r * 0.15, midY - r * 1.05, r, 0, Math.PI * 2)
+  ctx.arc(cx - r * 0.15, midY + r * 1.05, r, 0, Math.PI * 2)
   ctx.fill()
   ctx.beginPath()
-  ctx.moveTo(cx + r * 0.4, midY - r * 0.7)
-  ctx.lineTo(cx + r * 3.2, midY)
-  ctx.lineTo(cx + r * 0.4, midY + r * 0.7)
+  ctx.moveTo(cx + r * 0.4, midY - r * 0.65)
+  ctx.lineTo(cx + r * 2.8, midY)
+  ctx.lineTo(cx + r * 0.4, midY + r * 0.65)
   ctx.closePath()
   ctx.fill()
   ctx.beginPath()
-  ctx.moveTo(cx + r * 3.2, midY)
-  ctx.lineTo(cx + r * 5.2, midY - r * 1.6)
-  ctx.lineTo(cx + r * 5.2, midY + r * 1.6)
+  ctx.moveTo(cx + r * 2.8, midY)
+  ctx.lineTo(cx + r * 4.6, midY - r * 1.45)
+  ctx.lineTo(cx + r * 4.6, midY + r * 1.45)
   ctx.closePath()
   ctx.fill()
 
   ctx.fillStyle = COLOR_ACCENT
   ctx.font = `600 ${stilSize}px "DM Sans", ui-sans-serif, system-ui, sans-serif`
   {
-    let x = left + stilSize * 0.08
-    const gap = stilSize * 0.48
+    let x = padX + stilSize * 0.04
+    const gap = stilSize * 0.36
     for (const ch of 'STIL') {
       ctx.fillText(ch, x, stilY)
       x += ctx.measureText(ch).width + gap
@@ -146,13 +169,13 @@ function sampleParticles(
       const homeX = x / dpr + (Math.random() - 0.5) * 0.6
       const homeY = y / dpr + (Math.random() - 0.5) * 0.6
       const angle = Math.random() * Math.PI * 2
-      const scatter = 55 + Math.random() * 110
+      const scatter = 28 + Math.random() * 48
 
       particles.push({
         x: homeX + Math.cos(angle) * scatter,
         y: homeY + Math.sin(angle) * scatter,
-        vx: (Math.random() - 0.5) * 2.5,
-        vy: (Math.random() - 0.5) * 2.5,
+        vx: (Math.random() - 0.5) * 1.2,
+        vy: (Math.random() - 0.5) * 1.2,
         homeX,
         homeY,
         size: 1.05 + Math.random() * 0.9,
@@ -174,12 +197,12 @@ function StaticBrandMark({
   heightClassName,
 }: {
   className?: string
-  heightClassName: string
+  heightClassName?: string
 }) {
   return (
     <span
       className={[
-        'inline-flex flex-col items-start justify-center text-text',
+        'inline-flex flex-col items-start justify-center gap-1.5 py-0.5 text-text',
         heightClassName,
         className,
       ]
@@ -187,12 +210,12 @@ function StaticBrandMark({
         .join(' ')}
       aria-hidden
     >
-      <span className="font-display text-[1.6em] font-semibold leading-none tracking-[0.2em]">
+      <span className="font-display text-[1.65rem] font-semibold leading-none tracking-[0.2em] sm:text-[1.85rem]">
         VIVA
       </span>
       <svg
         viewBox="0 0 140 20"
-        className="my-[0.32em] h-[0.5em] w-[5.6em] text-champagne"
+        className="h-2.5 w-[7.25rem] shrink-0 text-champagne sm:h-3 sm:w-[8rem]"
         fill="none"
         stroke="currentColor"
         strokeWidth="1.6"
@@ -210,7 +233,7 @@ function StaticBrandMark({
           <path d="M78 10h8l8-5.5v11L86 10H78z" />
         </g>
       </svg>
-      <span className="pl-[0.08em] text-[0.68em] font-semibold uppercase leading-none tracking-[0.5em] text-champagne">
+      <span className="pl-0.5 text-[0.7rem] font-semibold uppercase leading-none tracking-[0.46em] text-champagne sm:text-[0.75rem]">
         Stil
       </span>
     </span>
@@ -256,11 +279,19 @@ function ParticleBrandMark({
     startRef.current = performance.now()
 
     const rebuild = async () => {
-      await document.fonts.ready
+      try {
+        await Promise.all([
+          document.fonts.load('600 48px "Cormorant Garamond"'),
+          document.fonts.load('600 20px "DM Sans"'),
+          document.fonts.ready,
+        ])
+      } catch {
+        await document.fonts.ready
+      }
       if (disposed) return
 
-      const cssH = wrap.clientHeight || 56
-      const cssW = wrap.clientWidth || Math.round(cssH * 2.85)
+      const cssH = wrap.clientHeight || 64
+      const cssW = wrap.clientWidth || Math.round(cssH * LOGO_ASPECT)
       const dpr = Math.min(window.devicePixelRatio || 1, 2)
 
       canvas.width = Math.max(1, Math.floor(cssW * dpr))
@@ -269,7 +300,14 @@ function ParticleBrandMark({
       canvas.style.height = '100%'
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
 
-      particlesRef.current = sampleParticles(cssW, cssH, dpr)
+      const next = sampleParticles(cssW, cssH, dpr)
+      // dacă sampling-ul eșuează (fonturi), nu ascunde logo-ul static
+      if (next.length < 40) {
+        particlesRef.current = []
+        setReady(false)
+        return
+      }
+      particlesRef.current = next
       startRef.current = performance.now()
       setReady(true)
     }
@@ -296,7 +334,6 @@ function ParticleBrandMark({
       m.x = m.tx
       m.y = m.ty
       m.active = true
-      // mic burst la intrare
       pulseRef.current = 1
     }
 
@@ -313,7 +350,6 @@ function ParticleBrandMark({
       const elapsed = (now - startRef.current) / 1000
       const mouse = mouseRef.current
 
-      // pointer lerped — tranziție fluidă
       const follow = mouse.active ? 0.28 : 0.12
       mouse.x += (mouse.tx - mouse.x) * follow
       mouse.y += (mouse.ty - mouse.y) * follow
@@ -321,9 +357,7 @@ function ParticleBrandMark({
       mouse.strength += (targetStrength - mouse.strength) * 0.14
       pulseRef.current *= 0.92
 
-      // puls ambient la ~4.5s — literele „respiră”
-      const breathPulse =
-        Math.max(0, Math.sin(elapsed * 1.35) - 0.72) * 3.2
+      const breathPulse = Math.max(0, Math.sin(elapsed * 1.35) - 0.72) * 3.2
 
       const particles = particlesRef.current
       const repelRadius = Math.max(48, h * 0.85)
@@ -331,17 +365,10 @@ function ParticleBrandMark({
       const friction = 0.82
 
       for (let i = 0; i < particles.length; i++) {
-        const p = particles[i]
+        const p = particles[i]!
 
-        // stagger gather la mount
-        const gather = Math.min(
-          1,
-          Math.max(0, (elapsed - p.delay) / 1.15),
-        )
-        const ease =
-          gather < 1
-            ? 1 - Math.pow(1 - gather, 3)
-            : 1
+        const gather = Math.min(1, Math.max(0, (elapsed - p.delay * 0.45) / 0.7))
+        const ease = gather < 1 ? 1 - Math.pow(1 - gather, 3) : 1
 
         if (mouse.strength > 0.02) {
           const dx = p.x - mouse.x
@@ -355,18 +382,15 @@ function ParticleBrandMark({
             const ny = dy / dist
             p.vx += nx * force
             p.vy += ny * force
-            // sweep după viteza pointerului
             p.vx += mouse.vx * 0.08 * falloff * mouse.strength
             p.vy += mouse.vy * 0.08 * falloff * mouse.strength
           }
         }
 
-        // spring mai moale → overshoot / wobble la revenire
         const spring = springBase * (0.65 + ease * 0.55)
         p.vx += (p.homeX - p.x) * spring
         p.vy += (p.homeY - p.y) * spring
 
-        // undă idle prin litere
         const wave =
           Math.sin(now * 0.0032 * p.freq + p.phase + p.homeX * 0.045) *
           (0.045 + breathPulse * 0.08)
@@ -376,18 +400,15 @@ function ParticleBrandMark({
         p.vx += wave
         p.vy += waveY
 
-        // expand scurt la puls
         if (breathPulse > 0.05 || pulseRef.current > 0.05) {
           const fromCenterX = p.homeX - w * 0.45
           const fromCenterY = p.homeY - h * 0.5
           const len = Math.hypot(fromCenterX, fromCenterY) || 1
-          const push =
-            (breathPulse * 0.35 + pulseRef.current * 1.8) / len
+          const push = (breathPulse * 0.35 + pulseRef.current * 1.8) / len
           p.vx += fromCenterX * push
           p.vy += fromCenterY * push
         }
 
-        // spring mai slab până se adună literele
         if (ease < 1) {
           p.vx *= 0.92
           p.vy *= 0.92
@@ -405,17 +426,10 @@ function ParticleBrandMark({
         const b = Math.round(p.b + (glow.b - p.b) * glowT)
         const alpha = (0.42 + glowT * 0.58) * Math.max(0.25, ease)
 
-        // halo când se mișcă
         if (glowT > 0.18) {
           ctx.beginPath()
           ctx.fillStyle = `rgba(${r},${g},${b},${0.12 + glowT * 0.22})`
-          ctx.arc(
-            p.x,
-            p.y,
-            p.size * (1.8 + glowT * 2.2),
-            0,
-            Math.PI * 2,
-          )
+          ctx.arc(p.x, p.y, p.size * (1.8 + glowT * 2.2), 0, Math.PI * 2)
           ctx.fill()
         }
 
@@ -466,25 +480,23 @@ function ParticleBrandMark({
     <span
       ref={wrapRef}
       className={[
-        'relative inline-block',
-        heightClassName,
-        'aspect-[2.85/1] w-auto',
+        'relative inline-block shrink-0 overflow-visible',
         className,
       ]
         .filter(Boolean)
         .join(' ')}
       aria-hidden
     >
-      {!ready ? (
-        <span className="pointer-events-none absolute inset-0 opacity-40 transition-opacity duration-500">
-          <StaticBrandMark heightClassName="h-full" />
-        </span>
-      ) : null}
+      {/* Marca statică = sursa de adevăr vizuală (mereu completă / lizibilă) */}
+      <StaticBrandMark />
+      {/* Particule doar la hover — nu maschează logo-ul în stare de repaus */}
       <canvas
         ref={canvasRef}
         className={[
-          'absolute inset-0 h-full w-full touch-none transition-opacity duration-700 ease-out',
-          ready ? 'opacity-100' : 'opacity-0',
+          'pointer-events-none absolute inset-0 h-full w-full touch-none mix-blend-screen transition-opacity duration-500 ease-out',
+          ready
+            ? 'opacity-0 group-hover:opacity-80'
+            : 'opacity-0',
         ].join(' ')}
       />
     </span>
@@ -504,11 +516,7 @@ export function BrandLogo({
   const useParticles = animated && !reduced
 
   return (
-    <span
-      className="inline-flex"
-      role="img"
-      aria-label={businessInfo.name}
-    >
+    <span className="inline-flex" role="img" aria-label={businessInfo.name}>
       {useParticles ? (
         <ParticleBrandMark
           className={className}

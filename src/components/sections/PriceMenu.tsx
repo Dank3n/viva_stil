@@ -133,7 +133,7 @@ export function PriceMenu() {
           <Link
             to="/programari"
             data-booking-cta=""
-            className="inline-flex items-center gap-2 rounded-full bg-champagne px-8 py-3.5 text-sm font-medium tracking-wide text-bg shadow-[var(--shadow-lift)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-champagne-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-champagne"
+                    className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-champagne px-8 text-sm font-medium leading-none tracking-wide text-bg shadow-[var(--shadow-lift)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-champagne-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-champagne"
           >
             Programează un serviciu
             <ArrowUpRight size={16} strokeWidth={1.75} aria-hidden />

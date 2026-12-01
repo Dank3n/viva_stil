@@ -3,12 +3,14 @@ import { AuthProvider } from '../../account/AuthContext'
 import { Footer } from './Footer'
 import { Navbar } from './Navbar'
 import { ImageLightboxProvider } from '../ui/ImageLightbox'
+import { IntroLoader } from '../ui/IntroLoader'
 import { MobileStickyCta } from '../ui/MobileStickyCta'
 
 export function Layout() {
   return (
     <AuthProvider>
       <ImageLightboxProvider>
+        <IntroLoader />
         <div className="min-h-dvh bg-bg">
           <a
             href="#main"

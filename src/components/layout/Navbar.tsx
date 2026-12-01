@@ -43,17 +43,17 @@ export function Navbar() {
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-4 sm:px-8 lg:px-10">
         <Link
           to="/"
-          className="group inline-flex items-center"
+          className="group relative z-10 inline-flex shrink-0 items-center overflow-visible"
           aria-label={`${businessInfo.name} — acasă`}
           onClick={() => setOpen(false)}
         >
-          <BrandLogo
-            heightClassName="h-14 sm:h-16"
-            className="transition-opacity group-hover:opacity-90"
-          />
+          <BrandLogo className="transition-opacity group-hover:opacity-90" />
         </Link>
 
-        <nav className="hidden items-center gap-7 lg:flex" aria-label="Navigare principală">
+        <nav
+          className="hidden items-center gap-6 xl:gap-7 lg:flex"
+          aria-label="Navigare principală"
+        >
           {navLinks.map((link) => {
             const active =
               link.href === '/'
@@ -65,7 +65,7 @@ export function Navbar() {
                 key={link.href}
                 to={link.href}
                 className={[
-                  'text-[0.8rem] font-medium uppercase tracking-[0.18em] transition-colors',
+                  'inline-flex items-center whitespace-nowrap text-[0.78rem] font-medium uppercase leading-none tracking-[0.16em] transition-colors xl:text-[0.8rem] xl:tracking-[0.18em]',
                   active ? 'text-text' : 'text-muted hover:text-text',
                 ].join(' ')}
                 aria-current={active ? 'page' : undefined}

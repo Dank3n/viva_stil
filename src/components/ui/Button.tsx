@@ -18,8 +18,8 @@ const variants: Record<ButtonVariant, string> = {
 }
 
 const sizes: Record<ButtonSize, string> = {
-  md: 'min-h-11 px-6 py-3 text-sm',
-  lg: 'min-h-12 px-8 py-3.5 text-sm sm:text-[0.95rem]',
+  md: 'h-11 px-6 text-[0.875rem]/[line-height:1]',
+  lg: 'h-12 px-8 text-[0.875rem]/[line-height:1] sm:text-[0.95rem]',
 }
 
 type CommonProps = {
@@ -58,7 +58,8 @@ function classes(
   className?: string,
 ) {
   return [
-    'inline-flex items-center justify-center gap-2 rounded-full font-medium tracking-wide transition-all duration-300 ease-out',
+    'inline-grid place-items-center rounded-full text-center font-medium tracking-[0.04em] transition-all duration-300 ease-out',
+    'py-0 leading-none',
     'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-champagne',
     variants[variant],
     sizes[size],
@@ -85,7 +86,7 @@ export function Button(props: ButtonProps) {
     } = props
     return (
       <Link to={to} className={cls} onClick={onClick} {...rest}>
-        {children}
+        <span className="leading-none">{children}</span>
       </Link>
     )
   }
@@ -104,7 +105,7 @@ export function Button(props: ButtonProps) {
     } = props
     return (
       <a href={href} target={target} rel={rel} className={cls} {...rest}>
-        {children}
+        <span className="leading-none">{children}</span>
       </a>
     )
   }
@@ -122,7 +123,7 @@ export function Button(props: ButtonProps) {
 
   return (
     <button type={type} className={cls} {...rest}>
-      {children}
+      <span className="leading-none">{children}</span>
     </button>
   )
 }

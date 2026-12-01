@@ -6,7 +6,7 @@ import { SectionHeading } from '../ui/SectionHeading'
 
 export function About() {
   return (
-    <section id="despre" className="bg-ivory py-24 sm:py-28 lg:py-32" aria-labelledby="despre-title">
+    <section id="despre" className="bg-bg py-16 sm:py-20 lg:py-24" aria-labelledby="despre-title">
       <div className="mx-auto grid max-w-6xl items-center gap-14 px-5 sm:px-8 lg:grid-cols-2 lg:gap-20 lg:px-10">
         <FadeIn className="relative">
           <ZoomableImage

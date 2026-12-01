@@ -6,7 +6,7 @@ export function ServiciiPage() {
   usePageTitle('Servicii')
 
   return (
-    <div className="pt-20 sm:pt-24">
+    <div className="pt-28 sm:pt-32 lg:pt-36">
       <Services />
       <FinalCta />
     </div>
